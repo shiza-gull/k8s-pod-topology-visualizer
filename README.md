@@ -23,21 +23,23 @@ The application follows a three-stage workflow:
    - Maps Ingress rules to their backend Services.
    - Collects relevant resource information, including namespaces, Pod status, and IP addresses.
 
-3. **Visualize** - Builds a structured topology representation and uses Graphviz to generate a PNG diagram showing the discovered resources and their relationships.
+3. **Visualize** - Builds a structured topology representation and uses Graphviz to generate a high-resolution PNG diagram showing the discovered resources and their relationships.
 
 ---
 
 ## Features
 
 - Connects to an existing Kubernetes cluster.
-- Discovers Pods across namespaces.
-- Retrieves Kubernetes Services.
-- Discovers Ingress resources and backend configurations.
+- Discovers Pods, Services, and Ingress resources across namespaces.
 - Maps Service-to-Pod relationships using label selectors.
 - Maps Ingress-to-Service relationships.
-- Displays Pod health status.
+- Displays Pod health status with colour coding (Running, Succeeded, Pending, Failed).
+- Groups resources by namespace, each in its own box.
+- Left-to-right layout that stays readable as the number of Pods grows.
+- High-resolution output (200 DPI by default).
+- Option to hide system namespaces such as `kube-system`.
+- Hides the built-in `kubernetes` API-server Service, which is not part of your applications.
 - Generates structured topology data in JSON format.
-- Renders Kubernetes topology diagrams in PNG format.
 
 ---
 
@@ -58,7 +60,7 @@ Make sure the following tools are installed:
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
+git clone https://github.com/shiza-gull/k8s-pod-topology-visualizer.git
 cd k8s-pod-topology-visualizer
 ```
 
@@ -152,9 +154,31 @@ The topology diagram is saved at:
 generated_images/kubernetes_topology.png
 ```
 
-Example output:
+Example output for the sample Nginx manifests:
 
 ![Kubernetes Topology](docs/kubernetes_topology.png)
+
+### Customizing the Diagram
+
+`generate_diagram()` in `src/visualizer.py` accepts these options:
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `exclude_namespaces` | `None` | List of namespaces to hide, e.g. `["kube-system", "local-path-storage"]` |
+| `dpi` | `200` | Output resolution. Higher values give sharper but larger images |
+| `output_path` | `generated_images/kubernetes_topology` | Output file path, without the `.png` extension |
+
+`src/main.py` hides the `kube-system` and `local-path-storage` namespaces by default:
+
+```python
+generate_diagram(topology, exclude_namespaces=["kube-system", "local-path-storage"])
+```
+
+To show every namespace, call it without the option:
+
+```python
+generate_diagram(topology)
+```
 
 ---
 
@@ -176,11 +200,11 @@ k8s-pod-topology-visualizer/
 │   ├── topology.py
 │   └── visualizer.py
 │
-├── tests/
+├── docs/
+│   └── kubernetes_topology.png   # example diagram used in this README
 │
-├── generated_images/
+├── generated_images/             # created when you run the tool (not in git)
 │
-├── .env.example
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -205,4 +229,4 @@ k8s-pod-topology-visualizer/
 - The application retrieves cluster resources through API read operations.
 - It does not modify existing cluster resources during topology discovery.
 - Sensitive environment files are excluded from version control through `.gitignore`.
-- Generated PNG diagrams are excluded from version control by default.
+- Generated diagrams in `generated_images/` are excluded from version control. Only the example image in `docs/` is committed.
