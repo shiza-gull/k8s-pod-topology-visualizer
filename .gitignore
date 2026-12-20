@@ -12,3 +12,4 @@ generated_images/
 *.jpeg
 venv/
 .venv/
+!docs/*.png

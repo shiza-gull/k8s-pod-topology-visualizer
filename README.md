@@ -152,6 +152,10 @@ The topology diagram is saved at:
 generated_images/kubernetes_topology.png
 ```
 
+Example output:
+
+![Kubernetes Topology](docs/kubernetes_topology.png)
+
 ---
 
 ## Project Structure
